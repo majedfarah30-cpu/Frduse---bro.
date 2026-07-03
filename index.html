@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تفاعلي: أحاديث المئتان مما اتفق عليه الشيخان</title>
+    <style>
+        :root {
+            --primary-color: #2c5e43;
+            --secondary-color: #8da290;
+            --bg-color: #f4f7f5;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --correct-color: #28a745;
+            --wrong-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .quiz-page, .result-page {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .question-card {
+            background: #fafafa;
+            border: 1px solid #eef2f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: right;
+            font-size: 1em;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background: #f0f7f3;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        /* تنسيقات المراجعة */
+        .reviewing .option-btn {
+            pointer-events: none;
+        }
+        .reviewing .option-btn.correct {
+            background-color: var(--correct-color) !important;
+            color: white !important;
+            border-color: var(--correct-color) !important;
+        }
+        .reviewing .option-btn.wrong {
+            background-color: var(--wrong-color) !important;
+            color: white !important;
+            border-color: var(--wrong-color) !important;
+        }
+
+        .btn-submit, .btn-action {
+            display: block;
+            width: 100%;
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .btn-submit:hover, .btn-action:hover {
+            background: #1e422e;
+        }
+
+        .result-box {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .score-display {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        .flex-buttons {
+            display: flex;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-page" class="quiz-page active">
+        <h1>اختبار السيرة والأحاديث النبوية الشريفة</h1>
+        <p class="description">مستخرج من أحاديث النبي ﷺ المتفق عليها (الصفحات 1-30)</p>
+        
+        <div id="questions-container"></div>
+        
+        <button class="btn-submit" onclick="finishQuiz()">إنهاء الاختبار وعرض النتيجة</button>
+    </div>
+
+    <div id="result-page" class="result-page">
+        <div class="result-box">
+            <h1>نتيجة الاختبار</h1>
+            <p>لقد أتممت الاختبار بنجاح، درجتك هي:</p>
+            <div class="score-display" id="score-text">0 / 100</div>
+            
+            <div class="flex-buttons">
+                <button class="btn-action" onclick="reviewAnswers()">مراجعة الإجابات</button>
+                <button class="btn-action" style="background:#555;" onclick="window.location.reload()">إعادة الاختبار</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // مصفوفة الأسئلة المستخرجة بالكامل من الأحاديث بين الأقواس من ص 1 إلى ص 30
+    const quizData = [
+        [span_3](start_span){ q: "أكمل الحديث: ((إِنَّ كَذِبًا عليّ ليس ككذب على أحدٍ، مَن كَذَبَ عليَّ مُتعمِّدًا فَلْيَتَبَوَّأْ...))[span_3](end_span)", o: ["مَقْعَدَهُ مِنَ النار", "بيتاً في الجنة", "مكاناً في الحشر", "خسراناً مبيناً"], a: 0 },
+        [span_4](start_span){ q: "أكمل الحديث في فضل أداء الأركان: ((خمس صلوات في...))[span_4](end_span)", o: ["الأسبوع والجمعة", "اليوم والليلة", "الشهر والعام", "أوقات الضيق"], a: 1 },
+        { q: "ما اللفظ الصحيح المكمل للحديث: فذكر له رسول الله ﷺ الزكاة، فقال: هل عليّ غيرها؟ [span_5](start_span)قال: ((لا، إِلَّا أَنْ...))[span_5](end_span)", o: ["تتصدق", "تزكّي ثانية", "تَطَوَّعَ", "تزيد في الفريضة"], a: 2 },
+        [span_6](start_span){ q: "أكمل قوله ﷺ للرجل النجدي الذي قال والله لا أزيد على هذا ولا أنقص: ((أَفْلَحَ...))[span_6](end_span)", o: ["إِنْ صَدَقَ", "إن داوم", "إن صلى", "إن صام"], a: 0 },
+        [span_7](start_span){ q: "عن معاذ رضي الله عنه أن النبي ﷺ قال له: ((اتَّقِ دَعْوَةَ...، فَإِنَّهَا لَيْسَ بَيْنَهَا وَبَيْنَ اللَّهِ حِجَابٌ))[span_7](end_span)", o: ["الوالد", "المسافر", "المَظْلُومِ", "الصالحين"], a: 2 },
+        [span_8](start_span){ q: "أكمل الحديث الشريف: ((الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةَ، وَ... شُعْبَةٌ مِنَ الإِيمَانِ))[span_8](end_span)", o: ["الصبر", "الصدق", "الْحَيَاءُ", "الأمانة"], a: 2 },
+        { q: "أيُّ الإسلام أفضل؟ [span_9](start_span)قال ﷺ: ((مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ...))[span_9](end_span)", o: ["لِسَانِهِ وَيَدِهِ", "قلبه وعينه", "شره وحسده", "غيبته ونميمته"], a: 0 },
+        [span_10](start_span){ q: "أكمل الحديث: ((مَن ادَّعَى إِلى غَيْرِ أَبِيهِ وَهو يَعْلَمُ أنَّهُ غَيْرُ أَبِيهِ فَالْجَنَّةُ عَلَيْهِ...))[span_10](end_span)", o: ["واجبة", "حَرامٌ", "قريبة", "مباحة"], a: 1 },
+        [span_11](start_span){ q: "قال النبي ﷺ: ((اجْتَنِبُوا السَّبْعَ...)) قيل وما هن يا رسول الله؟[span_11](end_span)", o: ["المهلكات", "الْمُوبِقاتِ", "السيئات", "الكبائر"], a: 1 },
+        [span_12](start_span){ q: "أكمل قوله ﷺ: ((لَيْسَ مِنَّا مَنْ ضَرَبَ الْخُدُودَ، وَشَقَّ الْجُيُوبَ، وَدَعَا بِدَعْوى...))[span_12](end_span)", o: ["الْجَاهِلِيَّةِ", "الكفر", "الضلالة", "النفاق"], a: 0 },
+        [span_13](start_span){ q: "قال النبي ﷺ لما نزلت آية (ولم يلبسوا إيمانهم بظلم): ((لَيْسَ ذَلِكَ، إِنَّمَا هُوَ...))[span_13](end_span)", o: ["القتل", "الذنوب", "الشِّرْكُ", "السرقة"], a: 2 },
+        [span_14](start_span){ q: "أكمل الحديث النبوي الشريف: (( مَنْ قُتِلَ دُونَ مَالِهِ فَهُوَ...))[span_14](end_span)", o: ["مظلوم", "شَهِيدٌ", "مأجور", "شجاع"], a: 1 },
+        [span_15](start_span){ q: "أكمل قوله ﷺ: ((لِكُلِّ نَبِي دَعْوَةٌ، فَأُرِيدُ، إِنْ شَاءَ اللَّهُ أَنْ أَخْتَبِيَ دَعْوَتِي... لأُمَّتِي يَوْمَ الْقِيَامَةِ))[span_15](end_span)", o: ["شَفَاعَةً", "نجاةً", "رحمةً", "حفظاً"], a: 0 },
+        [span_16](start_span){ q: "عن عثمان رضي الله عنه قال ﷺ: ((مَنْ تَوَضَّأَ نَحْوَ وُضُوئِي هَذَا ثُمَّ صَلَّى رَكْعَتَيْنِ لَا يُحَدِّثُ فِيهِمَا نَفْسَهُ غُفِرَ لَهُ...))[span_16](end_span)", o: ["كل سيئاته", "ما تَقَدَّمَ مِنْ ذَنْبِهِ", "ما تأخر من ذنبه", "كبائر ذنوبه"], a: 1 },
+        [span_17](start_span){ q: "ما هو اللفظ الصحيح المكمل للحديث: ((لَوْلَا أَنْ أَشُقَّ عَلَى أُمَّتِي أَوْ عَلَى النَّاسِ - لَأَمَرْتُهُمْ بِـ... مَعَ كُلِّ صَلَاةٍ))[span_17](end_span)", o: ["الوضوء", "بِالسِّوَاكِ", "النافلة", "الطيب"], a: 1 },
+        [span_18](start_span){ q: "مر النبي ﷺ بقبرين فقال: ((إِنَّهُمَا لَيُعَذَّبَانِ، وَمَا يُعَذِّبَانِ فِي كَبِيرٍ؛ أَمَّا أَحَدُهُمَا فَكَانَ لَا يَسْتَبْرِئُ مِنَ...))[span_18](end_span)", o: ["الْبَوْلِ", "الغائط", "الدم", "النجاسة"], a: 0 },
+        [span_19](start_span){ q: "في تمام حديث القبرين: ((وَأَمَّا الْآخَرُ فَكَانَ يمْشِي بِـ...))[span_19](end_span)", o: ["الكذب", "الظلم", "النَّمِيمَةِ", "السرقة"], a: 2 },
+        [span_20](start_span){ q: "كان النبي ﷺ إذا دخل الخلاء قال: ((اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَ...))[span_20](end_span)", o: ["السيئات", "الْخَبَائِثِ", "الشياطين", "الشرور"], a: 1 },
+        [span_21](start_span){ q: "في حديث المسيء صلاته، قال النبي ﷺ له: ((ارْجِعْ فَصَلِّ فَإِنَّكَ...))[span_21](end_span)", o: ["لَمْ تُصَلِّ", "أخطأت", "تعجلت", "نسيت"], a: 0 },
+        [span_22](start_span){ q: "أكمل الحديث: ((إِذَا صَلَّى أَحَدُكُمْ لِلنَّاسِ فَلْيُخَفِّفْ، فَإِنَّ فِيهِمُ...))[span_22](end_span)", o: ["الضَّعِيفَ وَالسَّقِيمَ وَالْكَبِيرَ", "المسافر والمريض", "المرأة والطفل", "ذي الحاجة والمشغول"], a: 0 },
+        [span_23](start_span){ q: "أكمل الحديث الشريف في آداب يوم الجمعة: ((مَنْ جَاءَ الْجُمُعَةَ...))[span_23](end_span)", o: ["فَلْيَغْتَسِلْ", "فليتطيب", "فليتبكر", "فليلبس أحسن ثيابه"], a: 0 },
+        [span_24](start_span){ q: "أكمل قوله ﷺ: ((لَا صَلَاةَ بَعْدَ الصُّبْحِ حَتَّى تَرْتَفِعَ...))[span_24](end_span)", o: ["الشَّمْسُ", "النهار", "الضحى", "الغيوم"], a: 0 },
+        [span_25](start_span){ q: "ما اللفظ المتمم لقوله ﷺ: ((كُلُّ أُمَّتِي مُعَافًى إِلَّا...))[span_25](end_span)", o: ["الْمُجَاهِرِينَ", "الكاذبين", "المنافقين", "العاصين"], a: 0 },
+        [span_26](start_span){ q: "أكمل الحديث الشريف: ((إِنَّ الْمُؤْمِنَ لَا يُلْدَغُ مِنْ جُحْرٍ وَاحِدٍ...))[span_26](end_span)", o: ["أبداً", "مَرَّتَيْنِ", "ثلاثاً", "في يومه"], a: 1 },
+        [span_27](start_span){ q: "أكمل قول النبي ﷺ في الدجال: ((أَلَا أُحَدِّثُكُمْ عَنِ الدَّجَّالِ حَدِيثًا مَا حَدَّثَ بِهِ نَبِيٌّ قَوْمَهُ، إِنَّهُ...))[span_27](end_span)", o: ["قصير", "شديد", "أَعْوَرُ", "ساحر"], a: 2 }
+    ];
+
+    const userAnswers = new Array(quizData.length).fill(null);
+
+    // بناء الأسئلة وعرضها في الصفحة
+    function initQuiz() {
+        const container = document.getElementById('questions-container');
+        quizData.forEach((item, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${qIndex + 1}. ${item.q}`;
+            card.appendChild(qText);
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options-container';
+
+            item.o.forEach((opt, oIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.id = `opt-${qIndex}-${oIndex}`;
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(qIndex, oIndex);
+                optionsContainer.appendChild(btn);
+            });
+
+            card.appendChild(optionsContainer);
+            container.appendChild(card);
+        });
+    }
+
+    // التعامل مع اختيار الأجوبة
+    function selectOption(qIndex, oIndex) {
+        // إلغاء الاختيار السابق في نفس السؤال
+        quizData[qIndex].o.forEach((_, idx) => {
+            document.getElementById(`opt-${qIndex}-${idx}`).classList.remove('selected');
+        });
+        
+        // تعيين الاختيار الجديد
+        document.getElementById(`opt-${qIndex}-${oIndex}`).classList.add('selected');
+        userAnswers[qIndex] = oIndex;
+    }
+
+    // إنهاء الاختبار وعرض النتيجة
+    function finishQuiz() {
+        // التحقق من أن المستخدم أجاب على جميع الأسئلة
+        const unanswered = userAnswers.includes(null);
+        if (unanswered) {
+            const confirmExit = confirm("لم تقم بالإجابة على بعض الأسئلة، هل أنت متأكد من إنهاء الاختبار؟");
+            if (!confirmExit) return;
+        }
+
+        let correctCount = 0;
+        quizData.forEach((item, index) => {
+            if (userAnswers[index] === item.a) {
+                correctCount++;
+            }
+        });
+
+        // حساب النتيجة من 100
+        const finalScore = Math.round((correctCount / quizData.length) * 100);
+
+        // إخفاء صفحة الاختبار وإظهار النتيجة
+        document.getElementById('quiz-page').classList.remove('active');
+        document.getElementById('result-page').classList.add('active');
+        document.getElementById('score-text').innerText = `${finalScore} / 100`;
+    }
+
+    // مراجعة الإجابات وتلوينها
+    function reviewAnswers() {
+        // العودة لصفحة الاختبار مع تفعيل وضع المراجعة
+        document.getElementById('result-page').classList.remove('active');
+        document.getElementById('quiz-page').classList.add('active');
+        document.getElementById('quiz-page').classList.add('reviewing');
+        
+        // إخفاء زر الإرسال الرئيسي في وضع المراجعة
+        document.querySelector('.btn-submit').style.display = 'none';
+
+        quizData.forEach((item, qIndex) => {
+            const correctAnswerIndex = item.a;
+            const userAnswerIndex = userAnswers[qIndex];
+
+            // تلوين الإجابة الصحيحة بالأخضر دائماً
+            document.getElementById(`opt-${qIndex}-${correctAnswerIndex}`).classList.add('correct');
+
+            // إذا أخطأ المستخدم، تلوين إجابته باللون الأحمر
+            if (userAnswerIndex !== null && userAnswerIndex !== correctAnswerIndex) {
+                document.getElementById(`opt-${qIndex}-${userAnswerIndex}`).classList.add('wrong');
+            }
+        });
+
+        // الصعود لأعلى الصفحة لبدء المراجعة
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    // تشغيل الاختبار عند تحميل الصفحة
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
